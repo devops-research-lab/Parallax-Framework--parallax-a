@@ -1,44 +1,18 @@
 name: Create Snapshot Branch
-
-on:
-  push:
-    branches:
-      - main
-
 jobs:
   snapshot:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-
-      - name: Count human commits
-        id: version
-        run: |
-          count=0
-          for sha in $(git rev-list --reverse main); do
-            author=$(git show -s --format='%ae' "$sha")
-            if [[ "$author" != *"noreply.github.com" && "$author" != *"bot@"* ]]; then
-              count=$((count+1))
-            fi
-          done
-
-          echo "commit_count=$count" >> $GITHUB_OUTPUT
-          echo "COMMIT_COUNT=$count" >> $GITHUB_ENV
-
-      - name: Create snapshot branch
-        run: |
-          if (( COMMIT_COUNT > 417 && COMMIT_COUNT % 100 == 0 )); then
-            major=$((COMMIT_COUNT / 1000))
-            minor=$(((COMMIT_COUNT % 1000) / 100))
-            tag="snapshot-$major.$minor"
-
-            git config user.name "github-actions"
-            git config user.email "github-actions@github.com"
-
-            git checkout -b "$tag"
-            git push origin "$tag"
-          else
-            echo "No snapshot needed at $COMMIT_COUNT commits."
-          fi
+    - uses: actions/checkout@v4
+      with:
+        fetch-depth: 0
+    - name: Count human commits
+      id: version
+      run: "count=0\nfor sha in $(git rev-list --reverse main); do\n  author=$(git show -s --format='%ae' \"$sha\")\n  if [[ \"$author\" != *\"noreply.github.com\" && \"$author\" != *\"bot@\"* ]]; then\n    count=$((count+1))\n  fi\ndone\n\necho \"commit_count=$count\" >> $GITHUB_OUTPUT\necho \"COMMIT_COUNT=$count\" >> $GITHUB_ENV\n"
+    - name: Create snapshot branch
+      run: "if (( COMMIT_COUNT > 417 && COMMIT_COUNT % 100 == 0 )); then\n  major=$((COMMIT_COUNT / 1000))\n  minor=$(((COMMIT_COUNT % 1000) / 100))\n  tag=\"snapshot-$major.$minor\"\n\n  git config user.name \"github-actions\"\n  git config user.email \"github-actions@github.com\"\n\n  git checkout -b \"$tag\"\n  git push origin \"$tag\"\nelse\n  echo \"No snapshot needed at $COMMIT_COUNT commits.\"\nfi\n"
+'on':
+  push:
+    branches:
+    - main
+  workflow_dispatch: null

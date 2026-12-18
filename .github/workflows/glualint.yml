@@ -1,11 +1,8 @@
-# Source: https://github.com/FPtje/GLuaFixer
-
 name: Glua Linter
-
-on:
-  pull_request:
-  push:
-
 jobs:
   glua-linter:
     uses: FPtje/GLuaFixer/.github/workflows/glualint.yml@master
+'on':
+  pull_request: null
+  push: null
+  workflow_dispatch: null
